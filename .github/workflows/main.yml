@@ -17,14 +17,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Unzip project
+        run: unzip -q ./*.zip -d project
+
       - name: Build debug APKs
-        run: bash gradlew assembleDebug --stacktrace
+        run: |
+          cd "$(dirname "$(find project -name gradlew -print -quit)")"
+          bash gradlew assembleDebug --stacktrace
 
       - name: Upload APKs
         uses: actions/upload-artifact@v6
         with:
           name: apk-files
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            companion/build/outputs/apk/debug/*.apk
+          path: project/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error

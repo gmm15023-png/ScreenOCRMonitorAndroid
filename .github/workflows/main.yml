@@ -1,44 +1,30 @@
-
 name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Build debug APKs
+        run: bash gradlew assembleDebug --stacktrace
 
-      - name: Extract project ZIP
-        run: |
-          unzip -q ScreenOCRMonitorAndroid-main.zip -d source
-
-      - name: Build APK files
-        run: |
-          cd source/ScreenOCRMonitorAndroid-main
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug :companion:assembleDebug
-
-      - name: Upload APK files
-        uses: actions/upload-artifact@v4
+      - name: Upload APKs
+        uses: actions/upload-artifact@v6
         with:
-          name: ScreenOCRMonitor-APKs
+          name: apk-files
           path: |
-            source/ScreenOCRMonitorAndroid-main/app/build/outputs/apk/debug/*.apk
-            source/ScreenOCRMonitorAndroid-main/companion/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/*.apk
+            companion/build/outputs/apk/debug/*.apk
           if-no-files-found: error
